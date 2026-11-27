@@ -1,5 +1,4 @@
 'use client';
-import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { profile, stats } from '../lib/content';
 
@@ -8,7 +7,11 @@ export function RoleCycle() {
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const timer = window.setInterval(() => {
-      if (!preference.matches && document.documentElement.dataset.motion !== 'off' && !document.hidden)
+      if (
+        !preference.matches &&
+        !['off', 'minimal'].includes(document.documentElement.dataset.motion || '') &&
+        !document.hidden
+      )
         setIndex((i) => (i + 1) % profile.roles.length);
     }, 3800);
     return () => window.clearInterval(timer);
@@ -17,41 +20,6 @@ export function RoleCycle() {
     <span className="role-name" key={index}>
       {profile.roles[index]}
     </span>
-  );
-}
-
-export function HeroVisual() {
-  return (
-    <div
-      className="hero-art"
-      aria-hidden="true"
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty('--dx', `${(e.clientX - r.left - r.width / 2) / 24}px`);
-        e.currentTarget.style.setProperty('--dy', `${(e.clientY - r.top - r.height / 2) / 24}px`);
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.removeProperty('--dx');
-        e.currentTarget.style.removeProperty('--dy');
-      }}
-    >
-      <div className="hero-glow" />
-      <div className="orbit orbit-a" />
-      <div className="orbit orbit-b" />
-      <Image
-        className="knot"
-        src="/neural-knot.webp"
-        alt=""
-        width={1000}
-        height={750}
-        sizes="(max-width: 720px) 75vw, 600px"
-        preload
-      />
-      <span className="art-cross cross-a">+</span>
-      <span className="art-cross cross-b">+</span>
-      <span className="art-cross cross-c">+</span>
-    </div>
   );
 }
 
@@ -70,7 +38,7 @@ export function StatStrip() {
       (entries) => {
         if (!entries[0].isIntersecting) return;
         observer.disconnect();
-        if (document.documentElement.dataset.motion === 'off') return;
+        if (['off', 'minimal'].includes(document.documentElement.dataset.motion || '')) return;
         const start = performance.now();
         const step = (now: number) => {
           const p = Math.min((now - start) / 850, 1);

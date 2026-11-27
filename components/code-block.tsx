@@ -19,7 +19,7 @@ export function CodeBlock(props: ComponentProps<'pre'>) {
       >
         {status}
       </button>
-      <pre {...props} ref={pre} />
+      <pre tabIndex={0} {...props} ref={pre} />
     </div>
   );
 }

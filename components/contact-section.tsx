@@ -1,22 +1,23 @@
 import { ContactForm } from './contact';
 import { ContactLinks, Heading } from './sections';
+import type { ContactInput } from '../lib/contact-schema';
 import { profile } from '../lib/content';
-export function ContactSection() {
+export function ContactSection({ inquiry }: { inquiry?: ContactInput['inquiry'] } = {}) {
   return (
     <section className="section wrap contact-section" id="contact">
       <div className="contact-grid">
         <div>
           <Heading
             label="Get in touch"
-            title="Let’s build something intelligent."
-            description="I’m interested in opportunities involving AI engineering, Generative AI, machine learning, research-oriented development and innovative software solutions."
+            title="Let’s build something extraordinary."
+            description="Whether it’s intelligent AI systems, actionable data insights or scalable software applications, I’m interested in collaborating on meaningful technology projects."
           />
           <a className="email-link" href={`mailto:${profile.email}`}>
             {profile.email}
           </a>
           <ContactLinks />
         </div>
-        <ContactForm />
+        <ContactForm initialInquiry={inquiry} key={inquiry} />
       </div>
     </section>
   );

@@ -5,21 +5,22 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/space-grotesk/wght.css';
 import '@fontsource/jetbrains-mono/400.css';
 import './globals.css';
+import './cinematic.css';
 import { profile } from '../lib/content';
 import { SiteControls } from '../components/site-controls';
 import { Assistant } from '../components/assistant';
 
 const description =
-  'Explore Faizan Alam’s AI engineering portfolio featuring Generative AI, LLM hallucination detection, Retrieval-Augmented Generation, computer vision and full-stack development.';
+  'Explore Faizan Alam’s multidisciplinary portfolio featuring Generative AI, machine learning, SQL, Power BI, business intelligence, MERN Stack development and computer vision projects.';
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
   title: {
-    default: 'Faizan Alam | AI/ML Engineer & Generative AI Developer',
+    default: 'Faizan Alam | AI Engineer, Data Analyst & Full-Stack Developer',
     template: '%s | Faizan Alam',
   },
   description,
   openGraph: {
-    title: 'Faizan Alam | AI/ML Engineer',
+    title: 'Faizan Alam | AI Engineer, Data Analyst & Full-Stack Developer',
     description,
     siteName: 'Faizan Alam',
     type: 'website',
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     name: profile.name,
     jobTitle: profile.role,
     url: profile.site,
-    sameAs: [profile.github, profile.linkedin],
+    sameAs: [profile.github, profile.linkedin, profile.leetcode],
     email: profile.email,
     alumniOf: { '@type': 'EducationalOrganization', name: 'Allenhouse Institute of Technology' },
   };
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('motion')==='off')document.documentElement.dataset.motion='off'}catch{}`,
+            __html: `try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;var m=localStorage.getItem('motion');if(m)document.documentElement.dataset.motion=m==='off'?'minimal':m}catch{}`,
           }}
         />
         <script
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <div className="footer-links">
                 <a href={profile.github}>GitHub</a>
                 <a href={profile.linkedin}>LinkedIn</a>
+                <a href={profile.leetcode}>LeetCode</a>
                 <a href={`mailto:${profile.email}`}>Email</a>
                 <Link href="/resume">Résumé</Link>
                 <Link href="/recruiter">Recruiter mode</Link>

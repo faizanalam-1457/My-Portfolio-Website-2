@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Copy, Sparkles, Trash2, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { suggestions } from '../lib/assistant-knowledge';
+import { assistantModes, type AssistantMode } from '../lib/assistant-modes';
 
 type Source = { title: string; href: string };
 type Message = { role: 'user' | 'assistant'; text: string; sources?: Source[] };
@@ -18,6 +18,8 @@ export function Assistant() {
   const [history, setHistory] = useState<Message[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('');
+  const [careerMode, setCareerMode] = useState<AssistantMode>('general');
+  const suggestions = assistantModes.find((item) => item.id === careerMode)!.prompts;
   const [mode, setMode] = useState<'ai' | 'faq' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -96,7 +98,7 @@ export function Assistant() {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: clean }),
+        body: JSON.stringify({ question: clean, careerMode }),
         signal: controller.signal,
       });
       if (!response.ok) {
@@ -180,6 +182,20 @@ export function Assistant() {
             </button>
           </div>
         </header>
+        <label className="assistant-career">
+          Career mode
+          <select
+            value={careerMode}
+            onChange={(e) => setCareerMode(e.target.value as AssistantMode)}
+            disabled={busy}
+          >
+            {assistantModes.map((item) => (
+              <option value={item.id} key={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="assistant-log" ref={log} role="log" aria-label="Conversation">
           {history.length === 0 && (
             <div className="suggestions">

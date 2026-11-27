@@ -32,8 +32,10 @@ export default function Privacy() {
         </p>
         <h2>AI Lab</h2>
         <p>
-          The simulations run in your browser and do not request camera access. The site has no analytics
-          tracker enabled by default.
+          The simulations run in your browser and do not request camera access. The speech demo sends a
+          fixed public sample to the device’s speech synthesis API. Analytics Studio generates sample
+          records locally. The expense and REST sandboxes keep sample changes in memory. Website
+          analytics is off by default.
         </p>
       </div>
     </div>

@@ -1,33 +1,34 @@
-import { Badge } from './ui/badge';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Database, ScanEye, ShieldCheck } from 'lucide-react';
-import { profile, projects } from '../lib/content';
+import Image from 'next/image';
+import { ArrowRight, BarChart3, ScanEye, ShieldCheck, Workflow, Code2 } from 'lucide-react';
+import type { Project } from '../lib/projects';
+import { Badge } from './ui/badge';
+import { RepositoryPanel } from './repository';
 
-export function ProjectArt({ project }: { project: (typeof projects)[number] }) {
+export function ProjectArt({ project }: { project: Project }) {
+  if (project.image)
+    return (
+      <div className={`project-art screenshot-art ${project.accent}`}>
+        <Image
+          src={project.image.src}
+          width={1000}
+          height={570}
+          alt={`${project.name} — ${project.image.label}`}
+          sizes="(max-width: 720px) 94vw, (max-width: 1100px) 50vw, 400px"
+        />
+        <small>{project.image.label}</small>
+      </div>
+    );
   const Icon =
     project.slug === 'veriai'
       ? ShieldCheck
-      : project.slug === 'hr-policy-rag-assistant'
-        ? Database
-        : ScanEye;
-  const items =
-    project.slug === 'veriai'
-      ? [
-          ['Claim extracted', '01'],
-          ['Evidence retrieved', '02'],
-          ['Verdict: supported', '03'],
-        ]
-      : project.slug === 'hr-policy-rag-assistant'
-        ? [
-            ['Policy document', '01'],
-            ['Relevant passage', '02'],
-            ['Grounded answer', '03'],
-          ]
-        : [
-            ['Facial landmarks', '01'],
-            ['Eye Aspect Ratio', '02'],
-            ['Consecutive frames', '03'],
-          ];
+      : project.domains.includes('computer-vision')
+        ? ScanEye
+        : project.studio
+          ? BarChart3
+          : project.sandbox
+            ? Code2
+            : Workflow;
   return (
     <div
       className={`project-art ${project.accent}`}
@@ -41,10 +42,10 @@ export function ProjectArt({ project }: { project: (typeof projects)[number] }) 
         </div>
       </div>
       <div className="art-steps" aria-hidden>
-        {items.map(([label, n]) => (
-          <div key={label}>
-            <span>{n}</span>
-            {label}
+        {project.steps.slice(0, 3).map(([name], index) => (
+          <div key={name}>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            {name}
           </div>
         ))}
       </div>
@@ -53,7 +54,15 @@ export function ProjectArt({ project }: { project: (typeof projects)[number] }) 
   );
 }
 
-export function ProjectCard({ project }: { project: (typeof projects)[number] }) {
+export function ProjectCard({
+  project,
+  onPreview,
+  compact = false,
+}: {
+  project: Project;
+  onPreview?: () => void;
+  compact?: boolean;
+}) {
   return (
     <article className="project-card">
       <ProjectArt project={project} />
@@ -61,11 +70,12 @@ export function ProjectCard({ project }: { project: (typeof projects)[number] })
         <p className="eyebrow">
           {project.slug === 'veriai' ? 'Flagship · ' : ''}
           {project.type}
+          {project.year ? ` · ${project.year}` : ''}
         </p>
         <h3>{project.name}</h3>
         <p>{project.summary}</p>
         <div className="tags">
-          {project.tags.slice(0, 4).map((tag) => (
+          {project.tags.slice(0, 5).map((tag) => (
             <Badge key={tag}>{tag}</Badge>
           ))}
         </div>
@@ -73,10 +83,9 @@ export function ProjectCard({ project }: { project: (typeof projects)[number] })
           <Link href={`/projects/${project.slug}`}>
             Case study <ArrowRight size={15} />
           </Link>
-          <a href={`${profile.github}/${project.repository}`}>
-            GitHub <ArrowUpRight size={14} />
-          </a>
+          {onPreview && <button onClick={onPreview}>Quick preview</button>}
         </div>
+        {!compact && <RepositoryPanel name={project.repository} compact />}
       </div>
     </article>
   );

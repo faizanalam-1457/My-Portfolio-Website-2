@@ -1,21 +1,18 @@
+import { projects } from '../lib/projects';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  ArrowRight,
   ArrowUpRight,
-  Award,
   BrainCircuit,
   Code2,
   GraduationCap,
   Layers,
-  MapPin,
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
-import { achievements, education, experience, profile, projects } from '../lib/content';
-import { HeroVisual, RoleCycle, StatStrip } from './hero';
-import { AskButton, CopyButton, PrintButton } from './site-controls';
-import { Filters } from './filters';
+import { achievements, education, experience, profile } from '../lib/content';
+import { CopyButton, PrintButton } from './site-controls';
+import { AchievementGallery } from './achievement-gallery';
 
 export function Heading({
   label,
@@ -56,83 +53,6 @@ export function PageIntro({
       <h1>{title}</h1>
       <p>{description}</p>
     </header>
-  );
-}
-
-export function Hero() {
-  return (
-    <>
-      <section className="hero" id="home" aria-labelledby="hero-title">
-        <div className="hero-grid wrap">
-          <div className="hero-copy">
-            <p className="eyebrow hero-role">
-              <span /> <RoleCycle />
-            </p>
-            <h1 id="hero-title">
-              Hi, I’m
-              <br />
-              <strong>Faizan Alam.</strong>
-            </h1>
-            <p className="tagline">
-              Engineering Intelligence.
-              <br className="mobile-break" /> Building the Future.
-            </p>
-            <p className="hero-description">{profile.hero}</p>
-            <div className="actions">
-              <Link className="button primary" href="#projects">
-                Explore My Work <ArrowRight size={17} />
-              </Link>
-              <a className="button secondary" href={profile.resume} download>
-                Download Résumé <span aria-hidden>↓</span>
-              </a>
-            </div>
-            <div className="hero-links">
-              <a href={profile.github}>
-                GitHub <ArrowUpRight size={13} />
-              </a>
-              <a href={profile.linkedin}>
-                LinkedIn <ArrowUpRight size={13} />
-              </a>
-              <AskButton className="text-button" />
-            </div>
-            {profile.availability && (
-              <p className="eyebrow">
-                <span />
-                {profile.availability}
-              </p>
-            )}
-          </div>
-          <HeroVisual />
-        </div>
-        <div className="hero-foot wrap">
-          <a href="#projects">
-            <span aria-hidden>↓</span> Scroll to explore
-          </a>
-          <p>
-            <MapPin size={13} /> Kanpur, India
-          </p>
-        </div>
-      </section>
-      <StatStrip />
-    </>
-  );
-}
-
-export function ProjectSection() {
-  return (
-    <section className="section wrap" id="projects">
-      <div className="section-row">
-        <Heading
-          label="Selected work"
-          title="AI systems in practice"
-          description="Three projects across LLM reliability, grounded retrieval, and real-time computer vision."
-        />
-        <Link className="button secondary" href="/projects">
-          All projects <ArrowUpRight size={16} />
-        </Link>
-      </div>
-      <Filters mode="projects" />
-    </section>
   );
 }
 
@@ -252,16 +172,8 @@ export function EducationSection() {
 export function AchievementSection() {
   return (
     <section className="section wrap" id="achievements">
-      <Heading label="Achievements" title="Certifications & milestones" />
-      <div className="achievement-grid">
-        {achievements.map(([title, meta]) => (
-          <article className="panel" key={title}>
-            <Award size={22} />
-            <h3>{title}</h3>
-            <p>{meta}</p>
-          </article>
-        ))}
-      </div>
+      <Heading label="Achievements" title="Credentials and milestones" />
+      <AchievementGallery />
     </section>
   );
 }
@@ -277,6 +189,9 @@ export function ContactLinks() {
       </a>
       <a className="button secondary" href={profile.github}>
         GitHub <ArrowUpRight size={15} />
+      </a>
+      <a className="button secondary" href={profile.leetcode}>
+        LeetCode <ArrowUpRight size={15} />
       </a>
       {profile.showPhone && profile.phone && <a href={`tel:${profile.phone}`}>{profile.phone}</a>}
     </div>

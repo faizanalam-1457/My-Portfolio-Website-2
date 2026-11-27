@@ -1,10 +1,11 @@
 export const profile = {
   name: 'Faizan Alam',
-  role: 'AI/ML Engineer',
+  role: 'AI Engineer · Data Analyst · Full-Stack Developer',
   location: 'Kanpur, Uttar Pradesh, India',
   email: 'faizanalam1457@gmail.com',
   github: 'https://github.com/faizanalam-1457',
   linkedin: 'https://linkedin.com/in/faizan-alam-858a5630a',
+  leetcode: 'https://leetcode.com/u/faizanalam1457',
   site: 'https://www.faizanalam.me',
   resume: '/resume.pdf',
   portrait: '',
@@ -12,20 +13,23 @@ export const profile = {
   showPhone: false,
   availability: '',
   summary:
-    'Final-year B.Tech CSE student specializing in AI and Machine Learning with Honours in Cyber Security. I build end-to-end AI applications across LLM reliability, retrieval-augmented generation, and real-time computer vision.',
-  hero: 'I build intelligent, research-driven applications that transform complex AI concepts into practical, reliable and scalable solutions. My interests span Generative AI, Large Language Models, Retrieval-Augmented Generation, Computer Vision and full-stack engineering.',
+    'I am a Computer Science and Engineering student specializing in Artificial Intelligence and Machine Learning, with Honours in Cyber Security. My work spans Generative AI, machine learning, business intelligence, data analytics, full-stack web development and computer vision. I enjoy transforming complex problems into intelligent systems, meaningful insights and practical digital experiences.',
+  hero: 'From intelligent AI systems and actionable business insights to scalable full-stack applications.',
   roles: [
     'AI/ML Engineer',
+    'Data Analyst',
     'Generative AI Developer',
-    'LLM & RAG Developer',
+    'Business Intelligence Developer',
+    'MERN Stack Developer',
     'Full-Stack Developer',
-    'AI Research Enthusiast',
+    'Computer Vision Developer',
+    'Python Developer',
   ],
 };
 
 export const stats = [
-  [200, '+', 'DSA questions solved'],
-  [3, '', 'Featured AI projects'],
+  [200, '+', 'DSA problems · résumé-reported'],
+  [6, '', 'Career domains'],
   [2, '', 'Internships'],
   [52, '', 'VeriAI automated tests'],
   [50, '', 'Day DSA challenge completed'],
@@ -251,7 +255,8 @@ export const education = [
     name: 'Class XII · PCM',
     place: 'Super International School · Kanpur',
     date: '2022',
-    details: '76%',
+    details:
+      'Class XII percentage pending confirmation. The supplied résumés report both 76% and 76.8%.',
   },
 ] as const;
 export const achievements = [
@@ -260,8 +265,14 @@ export const achievements = [
   ['200+ DSA questions solved', 'Practice across multiple platforms'],
   ['50-Day DSA Challenge', 'Completed'],
   ['Hackathon Team Coordinator', 'Coordinated teams of 4–6 members'],
+  ['Self-taught Power BI', 'Power Query, DAX and data modeling'],
 ] as const;
 export const inquiries = [
+  'AI/ML Opportunity',
+  'Data Analyst Opportunity',
+  'Business Intelligence Opportunity',
+  'MERN Stack Opportunity',
+  'Full-Stack Development Opportunity',
   'Internship Opportunity',
   'Full-Time Opportunity',
   'AI Research Collaboration',
@@ -278,4 +289,10 @@ export const topics = [
   'Understanding Model Calibration',
   'Real-Time Drowsiness Detection with Computer Vision',
   'Building Modular AI Applications with FastAPI',
+  'Power BI star schemas and DAX measures',
+  'SQL queries for customer analytics',
+  'Understanding customer churn',
+  'REST APIs and authentication in MERN',
+  'Real-time hand gesture recognition',
+  'Building accessible Python applications',
 ] as const;

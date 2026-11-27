@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Search, Braces } from 'lucide-react';
-import { projects, skills } from '../lib/content';
+import { skills } from '../lib/content';
+import { projects } from '../lib/projects';
 import { ProjectCard } from './project-card';
 import { skillDescriptions } from '../lib/skill-descriptions';
 

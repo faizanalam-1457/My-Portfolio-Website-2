@@ -17,3 +17,18 @@ export const projectSource = {
     href: 'https://github.com/faizanalam-1457/Drowsiness-Detection-System/blob/b1542eb4fcabbb908bb89a191e2681996bf5d043/Drowsiness%20Detection%20Tutorial.ipynb',
   },
 } as const;
+
+export const analyticsSource = {
+  'customer-trend-analysis': {
+    label: 'Aggregate average purchase amount and revenue by subscription status.',
+    excerpt:
+      'SELECT subscription_status,\n       COUNT(customer_id) AS total_customers,\n       ROUND(AVG(purchase_amount),2) AS avg_spend,\n       ROUND(SUM(purchase_amount),2) AS total_revenue\nFROM customer\nGROUP BY subscription_status\nORDER BY total_revenue,avg_spend DESC;',
+    href: 'https://github.com/faizanalam-1457/Customer-Trend-Analysis-Python-Power-BI-SQL/blob/main/customer_behavior_sql_queries.sql#L30-L36',
+  },
+  'sales-management-dashboard': {
+    label: 'Select and rename date attributes at the start of the calendar dimension extraction.',
+    excerpt:
+      'SELECT\n  [DateKey],\n  [FullDateAlternateKey] AS Date,\n  --[DayNumberOfWeek],\n  [EnglishDayNameOfWeek] AS Day,',
+    href: 'https://github.com/faizanalam-1457/Sales-Management-Project-using-PowerBI-and-SQL/blob/main/SQL_Queries/DIM_Calendar.sql#L2-L6',
+  },
+} as const;

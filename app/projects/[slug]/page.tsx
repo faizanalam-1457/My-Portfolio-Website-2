@@ -1,34 +1,47 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { profile, projects } from '../../../lib/content';
+import { profile } from '../../../lib/content';
+import { projects } from '../../../lib/projects';
+import { repositoryInfo } from '../../../lib/repositories';
 import { pageMeta } from '../../../lib/page-meta';
 import { Heading, PageIntro } from '../../../components/sections';
 import { ProjectArt } from '../../../components/project-card';
 import { Pipeline } from '../../../components/pipeline';
-import { LabExplorer } from '../../../components/lab';
-
-import { projectSource } from '../../../lib/project-source';
+import { LabWorkspace } from '../../../components/lab-workspace';
+import { AnalyticsStudio } from '../../../components/analytics-studio';
+import { ExpenseSandbox } from '../../../components/expense-sandbox';
+import { RepositoryPanel } from '../../../components/repository';
+import { projectSource, analyticsSource } from '../../../lib/project-source';
 import { CodeBlock } from '../../../components/code-block';
-
 type Props = { params: Promise<{ slug: string }> };
+const snippets: Record<string, { label: string; excerpt: string; href: string }> = {
+  ...projectSource,
+  ...analyticsSource,
+};
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const p = projects.find((item) => item.slug === slug);
-  return p ? pageMeta(p.name, p.summary, `/projects/${p.slug}`) : {};
+  const item = projects.find((project) => project.slug === slug);
+  return item ? pageMeta(item.name, item.summary, `/projects/${item.slug}`) : {};
 }
 export default async function CaseStudy({ params }: Props) {
   const { slug } = await params;
-  const i = projects.findIndex((p) => p.slug === slug);
-  const project = projects[i];
+  const index = projects.findIndex((project) => project.slug === slug);
+  const project = projects[index];
   if (!project) notFound();
-  const previous = projects[(i + projects.length - 1) % projects.length];
-  const next = projects[(i + 1) % projects.length];
-  const source = `${profile.github}/${project.repository}`;
-  const example = projectSource[project.slug];
+  const previous = projects[(index + projects.length - 1) % projects.length];
+  const next = projects[(index + 1) % projects.length];
+  const source = repositoryInfo(project.repository);
+  const example = snippets[slug];
+  const hasDemo = Boolean(project.experiment || project.studio || project.sandbox);
+  const related = projects
+    .filter(
+      (item) => item.slug !== slug && item.domains.some((domain) => project.domains.includes(domain)),
+    )
+    .slice(0, 3);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
@@ -36,7 +49,7 @@ export default async function CaseStudy({ params }: Props) {
     description: project.summary,
     author: { '@type': 'Person', name: profile.name },
     url: `${profile.site}/projects/${project.slug}`,
-    sameAs: source,
+    sameAs: source?.url,
   };
   return (
     <article className="wrap route-body case-study">
@@ -45,31 +58,54 @@ export default async function CaseStudy({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
       <Link className="back-link" href="/projects">
-        <ArrowLeft size={16} /> Projects
+        <ArrowLeft size={16} /> Project library
       </Link>
-      <PageIntro label={project.name} title={project.headline} description={project.summary} />
+      <PageIntro
+        label={`${project.name}${project.year ? ` · ${project.year}` : ''}`}
+        title={project.headline}
+        description={project.summary}
+      />
       <div className="actions">
-        <a className="button primary" href={source}>
-          View source on GitHub <ArrowUpRight size={16} />
-        </a>
-        <a className="button secondary" href="#case-demo">
-          Try the simulation
-        </a>
+        {source && (
+          <a className="button primary" href={source.url}>
+            View source on GitHub <ArrowUpRight size={16} />
+          </a>
+        )}
+        {hasDemo && (
+          <a className="button secondary" href="#case-demo">
+            Try the demonstration
+          </a>
+        )}
       </div>
       <figure>
         <ProjectArt project={project} />
-        <figcaption>Illustrative architecture preview</figcaption>
+        <figcaption>{project.image?.label ?? 'Illustrative architecture preview'}</figcaption>
       </figure>
-      <section className="case-section">
-        <Heading label="Problem" title="What the system addresses" />
+      <div className="case-jump no-print">
+        <nav aria-label="Case study sections">
+          <a href="#case-overview">Overview</a>
+          <a href="#case-architecture">Architecture</a>
+          <a href="#case-implementation">Implementation</a>
+          {hasDemo && <a href="#case-demo">Demo</a>}
+          <a href="#case-repository">Repository</a>
+        </nav>
+      </div>
+      <section className="case-section" id="case-overview">
+        <Heading label="Problem and objective" title="What the system addresses" />
         <p>{project.problem}</p>
+        <p>
+          <strong>Audience:</strong> {project.audience}
+        </p>
+        <p className="case-evidence">{project.evidence}</p>
         <div className="tags">
           {project.tags.map((tag) => (
-            <span key={tag}>{tag}</span>
+            <Link href={`/skills?q=${encodeURIComponent(tag)}`} key={tag}>
+              {tag}
+            </Link>
           ))}
         </div>
       </section>
-      <section className="case-section">
+      <section className="case-section" id="case-architecture">
         <Heading
           label="Architecture"
           title="Follow the pipeline"
@@ -77,38 +113,53 @@ export default async function CaseStudy({ params }: Props) {
         />
         <Pipeline steps={project.steps} />
       </section>
-      <section className="case-section case-details">
+      <section className="case-section case-details" id="case-implementation">
         {[
           ['Implementation', project.implementation],
-          ['Evaluation methodology', project.evaluation],
-          ['Challenges & limitations', project.limitation],
+          ['Testing and evaluation', project.evaluation],
+          ['Challenges and limitations', project.limitation],
           ['Potential improvements', project.roadmap],
-        ].map(([title, copy]) => (
+        ].map(([title, body]) => (
           <div className="panel" key={title}>
             <h2>{title}</h2>
-            <p>{copy}</p>
+            <p>{body}</p>
           </div>
         ))}
       </section>
-      <section className="case-section">
-        <Heading label="Repository source" title="Code excerpt" description={example.label} />
-        {project.slug === 'drowsiness-detection' && (
-          <p>
-            The architecture above follows the résumé’s MediaPipe and Eye Aspect Ratio prototype. The
-            linked public notebook implements webcam inference with YOLOv5.
-          </p>
-        )}
-        <CodeBlock>
-          <code>{example.excerpt}</code>
-        </CodeBlock>
-        <a className="back-link" href={example.href}>
-          View the source excerpt <ArrowUpRight size={15} />
-        </a>
-      </section>
-      <section className="case-section" id="case-demo">
-        <Heading label="Educational simulation" title={project.demo} />
-        <LabExplorer initial={project.demo} standalone />
-      </section>
+      {example && (
+        <section className="case-section">
+          <Heading label="Repository source" title="Code excerpt" description={example.label} />
+          <CodeBlock>
+            <code>{example.excerpt}</code>
+          </CodeBlock>
+          <a className="back-link" href={example.href}>
+            View the source excerpt <ArrowUpRight size={15} />
+          </a>
+        </section>
+      )}
+      {hasDemo && (
+        <section className="case-section" id="case-demo">
+          <Heading label="Interactive demonstration" title="Explore the workflow" />
+          {project.studio && <AnalyticsStudio initial={project.studio} standalone />}
+          {project.experiment && <LabWorkspace initial={project.experiment} standalone />}
+          {project.sandbox && <ExpenseSandbox />}
+        </section>
+      )}
+      <div className="case-section" id="case-repository">
+        <RepositoryPanel name={project.repository} />
+      </div>
+      {related.length > 0 && (
+        <section className="case-section">
+          <h2>Related projects</h2>
+          <div className="actions domain-tags">
+            {related.map((item) => (
+              <Link className="button secondary" key={item.slug} href={`/projects/${item.slug}`}>
+                {item.name} <ArrowUpRight size={15} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <nav className="case-nav" aria-label="Related projects">
         <Link href={`/projects/${previous.slug}`}>
           <ArrowLeft size={18} />

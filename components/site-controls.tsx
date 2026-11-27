@@ -3,20 +3,36 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Command, Menu, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
-import { profile, projects, skills } from '../lib/content';
+import { ArrowUpRight, ChevronDown, Command, Menu, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
+import { profile, achievements, experience, skills } from '../lib/content';
+import { domains } from '../lib/domains';
+import { projects, projectsFor } from '../lib/projects';
+import { resumes } from '../lib/resumes';
+import { repositories, repositoryInfo } from '../lib/repositories';
+import { experiments } from '../lib/experiments';
+import { articles } from '../lib/articles';
+import type { MotionLevel } from '../lib/motion-config';
 
 const nav = [
   ['Home', '/'],
   ['About', '/about'],
-  ['Experience', '/experience'],
+  ['Domains', '/domains'],
   ['Projects', '/projects'],
-  ['Skills', '/#skills'],
-  ['AI Lab', '/lab'],
-  ['Achievements', '/#achievements'],
+  ['Experience', '/experience'],
+  ['Skills', '/skills'],
+  ['Labs', '/lab'],
   ['Contact', '/contact'],
 ] as const;
-const destinations = [
+const labLinks = [
+  ['AI Lab', '/lab', 'Model behavior and retrieval experiments'],
+  ['Analytics Studio', '/analytics-studio', 'Interactive business intelligence dashboards'],
+  ['Computer Vision Playground', '/lab/computer-vision', 'Facial and hand-landmark simulations'],
+  ['Developer Terminal', '/terminal', 'Keyboard-friendly portfolio explorer'],
+] as const;
+const technology = Array.from(
+  new Set([...Object.values(skills).flat(), ...domains.flatMap((domain) => domain.skills)]),
+);
+const destinations: readonly (readonly [string, string])[] = [
   ['Ask Faizan AI', 'assistant'],
   ...nav,
   ['Recruiter mode', '/recruiter'],
@@ -25,13 +41,22 @@ const destinations = [
   ['Download résumé', profile.resume],
   ['GitHub', profile.github],
   ['LinkedIn', profile.linkedin],
-  ...projects.map((p) => [p.name, `/projects/${p.slug}`] as const),
-  ...Object.values(skills)
-    .flat()
-    .filter((value, index, array) => array.indexOf(value) === index)
-    .map((s) => [s, `/about?skill=${encodeURIComponent(s)}#skills`] as const),
+  ['LeetCode', profile.leetcode],
+  ...labLinks.map(([name, href]) => [name, href] as const),
+  ...domains.map((domain) => [domain.name, `/domains/${domain.id}`] as const),
+  ...projects.map((project) => [project.name, `/projects/${project.slug}`] as const),
+  ...resumes.map((resume) => [`Download ${resume.title} résumé`, resume.file] as const),
+  ...technology.map((skill) => [skill, `/skills?q=${encodeURIComponent(skill)}`] as const),
+  ...experiments.map(([name, id]) => [name, `/lab?experiment=${id}`] as const),
+  ...Object.keys(repositories).flatMap((name) => [
+    [`GitHub: ${name}`, repositoryInfo(name)!.url] as const,
+    [`Fork ${name}`, repositoryInfo(name)!.fork] as const,
+  ]),
+  ...experience.map((item) => [item.company, '/experience'] as const),
+  ...achievements.map(([name]) => [name, '/#achievements'] as const),
+  ...articles.map((article) => [article.title, `/blog/${article.slug}`] as const),
   ['Switch theme', 'theme'],
-] as const;
+];
 
 function rankResult(label: string, query: string) {
   const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
@@ -86,7 +111,7 @@ export function PrintButton({ children, url }: { children: ReactNode; url?: stri
           window.print();
           return;
         }
-        const preview = document.querySelector<HTMLIFrameElement>('#resume-preview');
+        const preview = document.querySelector<HTMLIFrameElement>('#resume-document');
         try {
           if (preview?.contentWindow) {
             preview.contentWindow.focus();
@@ -115,7 +140,9 @@ export function SiteControls() {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState('system');
   const [section, setSection] = useState('');
-  const [lowMotion, setLowMotion] = useState(false);
+  const [motionLevel, setMotionLevel] = useState<MotionLevel>('balanced');
+  const [menu, setMenu] = useState<'Domains' | 'Labs' | null>(null);
+  const navRoot = useRef<HTMLElement>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   const commandInput = useRef<HTMLInputElement>(null);
@@ -133,10 +160,12 @@ export function SiteControls() {
       ].slice(0, 12);
   useEffect(() => {
     const theme = localStorage.getItem('theme') || 'system';
-    const motion = localStorage.getItem('motion') === 'off';
+    const stored = localStorage.getItem('motion');
+    const motion: MotionLevel =
+      stored === 'full' ? 'full' : stored === 'minimal' || stored === 'off' ? 'minimal' : 'balanced';
     const frame = requestAnimationFrame(() => {
       setChoice(theme);
-      setLowMotion(motion);
+      setMotionLevel(motion);
       try {
         const saved = JSON.parse(localStorage.getItem('recent-commands') ?? '[]');
         if (Array.isArray(saved))
@@ -144,7 +173,8 @@ export function SiteControls() {
       } catch {}
     });
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.motion = motion ? 'off' : 'on';
+    document.documentElement.dataset.motion = motion;
+    window.dispatchEvent(new Event('portfolio-motion'));
     return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
@@ -152,7 +182,17 @@ export function SiteControls() {
       const total = document.documentElement.scrollHeight - innerHeight;
       if (line.current) line.current.style.transform = `scaleX(${total > 0 ? scrollY / total : 0})`;
       if (path !== '/') return;
-      const ids = ['home', 'projects', 'about', 'experience', 'skills', 'achievements', 'contact'];
+      const ids = [
+        'home',
+        'domains',
+        'projects',
+        'labs',
+        'about',
+        'experience',
+        'skills',
+        'achievements',
+        'contact',
+      ];
       const active = ids
         .map((id) => document.getElementById(id))
         .filter((el) => el && el.getBoundingClientRect().top < 150)
@@ -167,7 +207,38 @@ export function SiteControls() {
       window.removeEventListener('resize', update);
     };
   }, [path]);
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (!navRoot.current?.contains(event.target as Node)) {
+        setMenu(null);
+        setMobile(false);
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenu(null);
+        setMobile(false);
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
+  const closeNavigation = () => {
+    setMenu(null);
+    setMobile(false);
+  };
+  const setMotion = (level: MotionLevel) => {
+    setMotionLevel(level);
+    document.documentElement.dataset.motion = level;
+    localStorage.setItem('motion', level);
+    window.dispatchEvent(new Event('portfolio-motion'));
+  };
   const openPalette = () => {
+    closeNavigation();
     setQuery('');
     setIndex(0);
     dialog.current?.showModal();
@@ -192,7 +263,7 @@ export function SiteControls() {
   }, []);
   function visit(href: string) {
     dialog.current?.close();
-    setMobile(false);
+    closeNavigation();
     const nextRecent = [href, ...recent.filter((item) => item !== href)].slice(0, 4);
     setRecent(nextRecent);
     try {
@@ -206,10 +277,10 @@ export function SiteControls() {
       window.dispatchEvent(new Event('open-assistant'));
       return;
     }
-    if (href === profile.resume) {
+    if (href === profile.resume || resumes.some((resume) => resume.file === href)) {
       const a = document.createElement('a');
       a.href = href;
-      a.download = 'Faizan-Alam-Resume.pdf';
+      a.download = href.split('/').pop() || 'Faizan-Alam-Resume.pdf';
       a.click();
       return;
     }
@@ -228,13 +299,8 @@ export function SiteControls() {
   return (
     <>
       <header className="site-header no-print">
-        <nav className="nav-shell" aria-label="Main navigation">
-          <Link
-            href="/"
-            className="brand"
-            aria-label="Faizan Alam home"
-            onClick={() => setMobile(false)}
-          >
+        <nav className="nav-shell" ref={navRoot} aria-label="Main navigation">
+          <Link href="/" className="brand" aria-label="Faizan Alam home" onClick={closeNavigation}>
             <Image src="/icon.svg" alt="" width={36} height={36} unoptimized />
             <span className="brand-name">Faizan Alam</span>
           </Link>
@@ -244,19 +310,60 @@ export function SiteControls() {
               const active =
                 path === '/'
                   ? (section || 'home') === id
-                  : path === href || (href === '/projects' && path.startsWith('/projects/'));
+                  : path === href ||
+                    path.startsWith(href + '/') ||
+                    (name === 'Labs' && ['/analytics-studio', '/terminal'].includes(path));
+              if (name === 'Domains' || name === 'Labs') {
+                const options =
+                  name === 'Domains'
+                    ? domains.map(
+                        (domain) => [domain.name, `/domains/${domain.id}`, domain.summary] as const,
+                      )
+                    : labLinks;
+                return (
+                  <div className="nav-group" key={name}>
+                    <button
+                      className="nav-menu-button"
+                      data-active={active}
+                      aria-expanded={menu === name}
+                      aria-controls={`nav-${id}-menu`}
+                      onClick={() => setMenu(menu === name ? null : name)}
+                    >
+                      {name}
+                      <ChevronDown size={13} />
+                    </button>
+                    {menu === name && (
+                      <div className="nav-mega" id={`nav-${id}-menu`}>
+                        {name === 'Domains' && (
+                          <Link className="mega-overview" href={href} onClick={closeNavigation}>
+                            All career domains <ArrowUpRight size={14} />
+                          </Link>
+                        )}
+                        <div className="mega-options">
+                          {options.map(([label, to, description]) => (
+                            <Link href={to} key={to} onClick={closeNavigation}>
+                              <strong>{label}</strong>
+                              <small>{description}</small>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
               return (
                 <Link
                   key={href}
                   href={href}
                   aria-current={active ? 'location' : undefined}
-                  onClick={() => setMobile(false)}
+                  onClick={closeNavigation}
                 >
                   {name}
                 </Link>
               );
             })}
-            <Link className="mobile-only" href="/recruiter" onClick={() => setMobile(false)}>
+            <Link className="mobile-only" href="/recruiter" onClick={closeNavigation}>
               Recruiter mode
             </Link>
           </div>
@@ -272,7 +379,15 @@ export function SiteControls() {
             <button className="icon-button" aria-label="Toggle color theme" onClick={toggleTheme}>
               {choice === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
-            <Link className="button nav-resume" href="/resume">
+            <Link
+              className="icon-button recruiter-shortcut"
+              href="/recruiter"
+              title="Recruiter mode"
+              aria-label="Recruiter mode"
+            >
+              <ArrowUpRight size={17} />
+            </Link>
+            <Link className="button nav-resume" href="/resume" onClick={closeNavigation}>
               Résumé <ArrowUpRight size={14} />
             </Link>
             <button
@@ -280,7 +395,10 @@ export function SiteControls() {
               aria-controls="nav-links"
               aria-expanded={mobile}
               aria-label={mobile ? 'Close menu' : 'Open menu'}
-              onClick={() => setMobile(!mobile)}
+              onClick={() => {
+                setMenu(null);
+                setMobile(!mobile);
+              }}
             >
               {mobile ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -361,18 +479,18 @@ export function SiteControls() {
             >
               Use system theme
             </button>
-            <button
-              className="chip"
-              aria-pressed={lowMotion}
-              onClick={() => {
-                const next = !lowMotion;
-                setLowMotion(next);
-                document.documentElement.dataset.motion = next ? 'off' : 'on';
-                localStorage.setItem('motion', next ? 'off' : 'on');
-              }}
-            >
-              Reduce motion
-            </button>
+            <label className="motion-select">
+              Motion
+              <select
+                aria-label="Motion preference"
+                value={motionLevel}
+                onChange={(e) => setMotion(e.target.value as MotionLevel)}
+              >
+                <option value="full">Full motion</option>
+                <option value="balanced">Balanced motion</option>
+                <option value="minimal">Minimal motion</option>
+              </select>
+            </label>
           </div>
         </div>
       </dialog>
@@ -380,37 +498,62 @@ export function SiteControls() {
   );
 }
 
+const names = (domain?: Parameters<typeof projectsFor>[0]) =>
+  (domain ? projectsFor(domain) : projects).map((project) => project.name).join(' · ');
 const commands: Record<string, string> = {
   whoami: `${profile.name} · ${profile.role} · ${profile.location}`,
   about: profile.summary,
-  skills: Object.keys(skills).join(' · '),
-  projects: 'VeriAI · HR Policy RAG Assistant · Drowsiness Detection System',
+  domains: domains.map((domain) => domain.name).join(' · '),
+  ai: '/domains/ai-ml',
+  analytics: '/analytics-studio',
+  mern: '/domains/full-stack',
+  skills: technology.join(' · '),
+  projects: names(),
+  'projects --ai': names('ai-ml'),
+  'projects --data': names('data-analytics'),
+  'projects --web': names('full-stack'),
   experience: 'Zidio Development · Oasis Infobyte',
   education: 'B.Tech CSE (AI & ML) · Allenhouse Institute of Technology, AKTU',
-  achievements: 'IBM AI Fundamentals · 200+ DSA questions · 50-Day DSA Challenge',
+  certifications: 'IBM AI Fundamentals · Tata Group GenAI Powered Data Analytics Job Simulation',
+  achievements: '200+ DSA problems (résumé-reported) · 50-Day DSA Challenge',
   github: profile.github,
+  leetcode: profile.leetcode,
   linkedin: profile.linkedin,
   resume: '/resume',
+  'resume --ai': '/resume?role=ai-ml',
+  'resume --data': '/resume?role=data-analyst',
+  'resume --mern': '/resume?role=data-analyst-mern',
+  fork: 'Open a case study and use Fork repository when a public repository is verified.',
   contact: profile.email,
 };
 const commandList = ['help', ...Object.keys(commands), 'theme', 'clear'];
 
-export function Terminal() {
+export function Terminal({ expanded = false }: { expanded?: boolean }) {
   const [value, setValue] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [position, setPosition] = useState(0);
   const [log, setLog] = useState<string[]>([]);
+  const [skin, setSkin] = useState('engineering');
   return (
-    <details className="terminal panel">
+    <details className="terminal panel" open={expanded || undefined} data-skin={skin}>
       <summary>Developer terminal</summary>
       <div className="terminal-log" role="log" aria-label="Terminal output">
         <div>
           Enter <b>help</b> to see available commands.
         </div>
         {log.map((line, i) => (
-          <div key={i}>{line}</div>
+          <div key={i} className={line.startsWith('> ') ? 'syntax-command' : undefined}>
+            {/^https:\/\//.test(line) ? (
+              <a href={line}>{line}</a>
+            ) : /^\/[a-z]/.test(line) ? (
+              <Link href={line}>{line}</Link>
+            ) : (
+              line
+            )}
+          </div>
         ))}
       </div>
+      {log.length > 0 && <CopyButton text={log.join('\n')}>Copy terminal output</CopyButton>}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -423,6 +566,7 @@ export function Terminal() {
             setLog([]);
             return;
           }
+          if (cmd === 'ai' || cmd === 'analytics' || cmd === 'mern') setSkin(cmd);
           if (cmd === 'theme')
             applyTheme(
               getComputedStyle(document.documentElement).colorScheme === 'light' ? 'dark' : 'light',
@@ -446,6 +590,8 @@ export function Terminal() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           autoComplete="off"
+          list="terminal-commands"
+          maxLength={80}
           spellCheck={false}
           onKeyDown={(e) => {
             if (e.key === 'Tab' && value) {
@@ -466,6 +612,11 @@ export function Terminal() {
             }
           }}
         />
+        <datalist id="terminal-commands">
+          {commandList.map((cmd) => (
+            <option key={cmd} value={cmd} />
+          ))}
+        </datalist>
         <button className="chip">Run</button>
       </form>
     </details>

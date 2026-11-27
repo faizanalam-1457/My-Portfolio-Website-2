@@ -1,42 +1,64 @@
-type Repo = {
-  name: string;
-  html_url: string;
-  language: string | null;
-  stargazers_count: number;
-  forks_count: number;
-  updated_at: string;
-};
-type Event = { id: string; type: string; repo: { name: string }; created_at: string };
-const host = 'https://api.github.com/users/faizanalam-1457';
-async function read<T>(path: string): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch(host + path, {
-    headers,
-    next: { revalidate: 900 },
-    signal: AbortSignal.timeout(7000),
-  });
-  if (!response.ok) throw new Error(`GitHub responded with ${response.status}`);
-  return response.json();
-}
+import { githubGet, userPath } from '../../../lib/github-server';
+import type { PublicRepo, ActivityEvent } from '../../../lib/repositories';
 export async function GET() {
   try {
-    const [user, repos, events] = await Promise.all([
-      read<{ public_repos: number }>(''),
-      read<Repo[]>('/repos?sort=updated&per_page=6'),
-      read<Event[]>('/events/public?per_page=5').catch(() => []),
+    const [account, initial, events] = await Promise.all([
+      githubGet<{ public_repos: number }>(userPath),
+      githubGet<PublicRepo[]>(`${userPath}/repos?type=owner&sort=updated&per_page=100`),
+      githubGet<ActivityEvent[]>(`${userPath}/events/public?per_page=8`).catch(() => []),
     ]);
+    const pages = await Promise.all(
+      Array.from(
+        { length: Math.min(9, Math.max(0, Math.ceil(account.public_repos / 100) - 1)) },
+        (_, i) =>
+          githubGet<PublicRepo[]>(
+            `${userPath}/repos?type=owner&sort=updated&per_page=100&page=${i + 2}`,
+          ),
+      ),
+    );
+    const seen = new Set<string>();
+    const repos = initial
+      .concat(...pages)
+      .filter((repo) => repo.visibility === 'public' && !seen.has(repo.name) && seen.add(repo.name));
+    const languages: Record<string, number> = {};
+    for (const repo of repos)
+      if (repo.language) languages[repo.language] = (languages[repo.language] ?? 0) + 1;
     return Response.json(
       {
-        publicRepos: user.public_repos,
-        repos: repos.map(({ name, html_url, language, stargazers_count, forks_count, updated_at }) => ({
-          name,
-          html_url,
-          language,
-          stargazers_count,
-          forks_count,
-          updated_at,
-        })),
+        publicRepos: account.public_repos,
+        complete: repos.length === account.public_repos,
+        stars: repos.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+        forks: repos.reduce((sum, repo) => sum + repo.forks_count, 0),
+        languages,
+        repos: repos.map(
+          ({
+            name,
+            html_url,
+            description,
+            language,
+            stargazers_count,
+            forks_count,
+            open_issues_count,
+            updated_at,
+            default_branch,
+            clone_url,
+            license,
+            visibility,
+          }) => ({
+            name,
+            html_url,
+            description,
+            language,
+            stargazers_count,
+            forks_count,
+            open_issues_count,
+            updated_at,
+            default_branch,
+            clone_url,
+            license,
+            visibility,
+          }),
+        ),
         events: events.map(({ id, type, repo, created_at }) => ({
           id,
           type,

@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { inquiries, profile } from '../lib/content';
 import { contactSchema, type ContactInput } from '../lib/contact-schema';
 
-export function ContactForm() {
+export function ContactForm({ initialInquiry }: { initialInquiry?: ContactInput['inquiry'] } = {}) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const {
@@ -16,7 +16,7 @@ export function ContactForm() {
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { company: '', website: '' },
+    defaultValues: { company: '', website: '', inquiry: initialInquiry },
   });
   const id = useId();
   function field(name: keyof ContactInput) {
@@ -76,7 +76,12 @@ export function ContactForm() {
         </div>
         <div className="form-field">
           <label htmlFor={field('inquiry').id}>Inquiry type</label>
-          <select {...register('inquiry')} {...field('inquiry')} required defaultValue="">
+          <select
+            {...register('inquiry')}
+            {...field('inquiry')}
+            required
+            defaultValue={initialInquiry ?? ''}
+          >
             <option value="" disabled>
               Select an inquiry
             </option>

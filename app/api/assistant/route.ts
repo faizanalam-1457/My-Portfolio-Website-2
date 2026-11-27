@@ -1,7 +1,11 @@
 import { z } from 'zod';
+import { assistantModeIds, assistantModes } from '../../../lib/assistant-modes';
 import { retrieve, unknownAnswer } from '../../../lib/assistant-knowledge';
 import { apiFailure, geminiConfig, RequestError, safeJSON } from '../../../lib/server-guards';
-const payload = z.object({ question: z.string().trim().min(1).max(500) });
+const payload = z.object({
+  question: z.string().trim().min(1).max(500),
+  careerMode: z.enum(assistantModeIds).default('general'),
+});
 const encoder = new TextEncoder();
 type GeminiEvent = { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
 export async function GET() {
@@ -11,8 +15,8 @@ export async function POST(request: Request) {
   try {
     const parsed = payload.safeParse(await safeJSON(request, 'assistant', 18, 4096));
     if (!parsed.success) throw new RequestError('Enter a question of up to 500 characters.', 400);
-    const { question } = parsed.data;
-    const matches = retrieve(question);
+    const { question, careerMode } = parsed.data;
+    const matches = retrieve(question, careerMode);
     const config = geminiConfig();
     const sources = matches.length
       ? matches.map(({ title, href }) => ({ title, href }))
@@ -21,7 +25,7 @@ export async function POST(request: Request) {
       return Response.json({
         mode: config ? 'ai' : 'faq',
         text: matches[0]?.text ?? unknownAnswer,
-        sources: matches.length ? sources.slice(0, 1) : sources,
+        sources,
       });
     }
     const response = await fetch(
@@ -44,6 +48,7 @@ export async function POST(request: Request) {
               parts: [
                 {
                   text: JSON.stringify({
+                    CAREER_MODE: assistantModes.find((item) => item.id === careerMode)?.label,
                     PUBLIC_PROFILE: matches.map(({ title, text }) => ({ title, text })),
                     question,
                   }),

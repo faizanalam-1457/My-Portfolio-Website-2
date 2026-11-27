@@ -1,9 +1,9 @@
 import { PageIntro } from '../../components/sections';
-import { Filters } from '../../components/filters';
+import { ProjectDiscovery } from '../../components/project-discovery';
 import { pageMeta } from '../../lib/page-meta';
 export const metadata = pageMeta(
-  'Projects',
-  'Explore three AI engineering projects and their technical architectures.',
+  'Project library',
+  'Search technical case studies across AI, business intelligence, MERN, computer vision, and Python automation.',
   '/projects',
 );
 export default function Projects() {
@@ -11,10 +11,10 @@ export default function Projects() {
     <div className="wrap route-body">
       <PageIntro
         label="Selected work"
-        title="Projects"
-        description="Technical case studies across LLM reliability, retrieval-augmented generation, and computer vision."
+        title="Project library"
+        description="Explore implementation, architecture and interactive demonstrations across AI engineering, data analytics and software."
       />
-      <Filters mode="projects" />
+      <ProjectDiscovery />
     </div>
   );
 }
