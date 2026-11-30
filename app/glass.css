@@ -287,3 +287,11 @@ body:has(.portrait-hero) {
     border-color: var(--line);
   }
 }
+
+/* Keep text at full contrast while entering a route. */
+.route-transition {
+  animation: none;
+}
+.evidence > small {
+  color: var(--soft);
+}
