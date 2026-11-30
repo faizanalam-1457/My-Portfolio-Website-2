@@ -8,7 +8,7 @@ export const profile = {
   leetcode: 'https://leetcode.com/u/faizanalam1457',
   site: 'https://www.faizanalam.me',
   resume: '/resume.pdf',
-  portrait: '',
+  portrait: '/faizan-portrait.webp',
   phone: '',
   showPhone: false,
   availability: '',

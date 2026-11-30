@@ -94,13 +94,8 @@ test('home and interactive lab pass an automated WCAG A/AA scan', async ({ page 
 
 test('career selector leads to a shareable role-specific recruiter profile', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Transforming Data.');
-  await page
-    .getByRole('button', { name: 'Show Data Analytics and Business Intelligence visualization' })
-    .click();
-  await expect(
-    page.getByRole('button', { name: 'Show Data Analytics and Business Intelligence visualization' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Faizan Alam');
+  await expect(page.getByRole('img', { name: 'Faizan Alam in a dark suit and tie' })).toBeVisible();
   await page.getByRole('button', { name: 'Preview Data Analytics and Business Intelligence' }).click();
   const card = page.locator('.career-card').filter({
     has: page.getByRole('heading', { name: 'Data Analytics and Business Intelligence', exact: true }),

@@ -6,6 +6,7 @@ import '@fontsource-variable/space-grotesk/wght.css';
 import '@fontsource/jetbrains-mono/400.css';
 import './globals.css';
 import './cinematic.css';
+import './glass.css';
 import { profile } from '../lib/content';
 import { SiteControls } from '../components/site-controls';
 import { Assistant } from '../components/assistant';
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <Link href="/recruiter">Recruiter mode</Link>
                 <Link href="/blog">Research notes</Link>
                 <Link href="/privacy">Privacy</Link>
+                <Assistant />
                 <a href="#main">Back to top ↑</a>
               </div>
             </div>
@@ -85,11 +87,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span>
                 © {new Date().getFullYear()} {profile.name}
               </span>
-              <span>Designed with purpose. Engineered with intelligence.</span>
             </div>
           </div>
         </footer>
-        <Assistant />
         {process.env.VERCEL_ANALYTICS_ENABLED === '1' && <Analytics />}
       </body>
     </html>

@@ -8,8 +8,8 @@ import {
   ExperienceSection,
   Heading,
 } from '../components/sections';
-import { CareerHero } from '../components/career';
-import { FeaturedProjects } from '../components/project-discovery';
+import { CareerPicker } from '../components/career';
+import { EditorialWork, PortraitHero } from '../components/editorial-home';
 import { ContactSection } from '../components/contact-section';
 import { Terminal } from '../components/site-controls';
 import { GitHubActivity } from '../components/github-activity';
@@ -19,11 +19,15 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export default function Home() {
   return (
     <>
-      <CareerHero />
-      <FeaturedProjects />
+      <PortraitHero />
+      <EditorialWork />
+      <section className="section wrap" id="domains">
+        <Heading label="Career domains" title="Explore by discipline" />
+        <CareerPicker />
+      </section>
       <section className="section wrap" id="labs">
         <Reveal>
-          <Heading label="Interactive workspaces" title="Explore the systems behind the work." />
+          <Heading label="Interactive workspaces" title="Labs and demos" />
         </Reveal>
         <div className="workspace-links">
           <Link className="panel workspace-link" href="/lab">
@@ -50,7 +54,7 @@ export default function Home() {
         <div className="section-row">
           <Heading
             label="Technical toolkit"
-            title="A connected stack."
+            title="Skills and tools"
             description="Browse skills by domain and follow technologies back to the projects that use them."
           />
           <Link className="button secondary" href="/skills">

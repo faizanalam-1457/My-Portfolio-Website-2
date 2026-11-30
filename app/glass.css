@@ -1,0 +1,289 @@
+:root {
+  --bg: light-dark(#f3f5f9, #111319);
+  --surface: light-dark(#fff, #1a1d25);
+  --card: light-dark(#f7f8fb, #20242e);
+  --line: light-dark(#d8dde6, #353b49);
+  --text: light-dark(#151923, #f1f3fb);
+  --soft: light-dark(#485368, #b9c1d2);
+  --quiet: light-dark(#586479, #a3aec3);
+  --violet: light-dark(#1459ac, #a3c9ff);
+  --blue: light-dark(#195fbb, #3373cc);
+  --cyan: light-dark(#155f78, #9cdbef);
+  --mint: light-dark(#1d6a54, #9adbc3);
+  --chip: light-dark(#eef2f8, #272d3b);
+  --glass: light-dark(rgb(247 250 255 / 0.79), rgb(27 32 45 / 0.79));
+  --glass-solid: light-dark(#f5f7fc, #222939);
+  --glass-edge: light-dark(rgb(255 255 255 / 0.88), rgb(227 236 255 / 0.18));
+  --glass-shadow: light-dark(rgb(30 48 92 / 0.16), rgb(0 0 0 / 0.32));
+  --overline: light-dark(#4d6180, #a6b6d0);
+  --display: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
+  --body: var(--display);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f3f5f9;
+    --surface: #fff;
+    --card: #f7f8fb;
+    --line: #d8dde6;
+    --text: #151923;
+    --soft: #485368;
+    --quiet: #586479;
+    --violet: #1459ac;
+    --blue: #195fbb;
+    --cyan: #155f78;
+    --mint: #1d6a54;
+    --chip: #eef2f8;
+  }
+}
+:root[data-theme='light'] {
+  --bg: #f3f5f9;
+  --surface: #fff;
+  --card: #f7f8fb;
+  --line: #d8dde6;
+  --text: #151923;
+  --soft: #485368;
+  --quiet: #586479;
+  --violet: #1459ac;
+  --blue: #195fbb;
+  --cyan: #155f78;
+  --mint: #1d6a54;
+  --chip: #eef2f8;
+}
+body:has(.portrait-hero) {
+  background:
+    radial-gradient(ellipse 800px 500px at 81% 175px, light-dark(#dceaff, #233552), transparent),
+    var(--bg);
+}
+.nav-shell,
+.nav-mega,
+.palette {
+  background: var(--glass-solid);
+  border-color: var(--glass-edge);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 9px 25px var(--glass-shadow);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .nav-shell,
+  .nav-mega,
+  .palette {
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(155%);
+  }
+}
+.nav-shell {
+  border-radius: 20px;
+}
+.nav-mega {
+  border-radius: 16px;
+}
+.nav-links a[aria-current],
+.nav-menu-button[aria-expanded='true'] {
+  background: var(--chip);
+  border-radius: 9px;
+}
+.nav-links > a,
+.nav-menu-button {
+  padding-inline: 7px;
+}
+.nav-tools .icon-button:hover {
+  background: var(--chip);
+}
+.primary {
+  background: var(--blue);
+  box-shadow: none;
+  color: #fff;
+}
+.primary:hover {
+  background: light-dark(#124e9e, #2761ac);
+}
+.project-card:hover,
+.button:hover,
+.workspace-link:hover {
+  transform: none;
+}
+.panel,
+.project-card {
+  box-shadow: none;
+}
+.site-footer .assistant-launch {
+  position: static;
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+}
+.site-footer .assistant-launch:hover {
+  color: var(--violet);
+}
+.site-footer .assistant-launch span {
+  display: inline;
+}
+.site-footer .assistant-launch svg {
+  display: none;
+}
+
+.portrait-hero {
+  margin-top: clamp(102px, 10vw, 142px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  padding: clamp(23px, 5vw, 70px);
+  gap: clamp(24px, 6vw, 90px);
+}
+.portrait-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--overline);
+}
+.portrait-intro h1 {
+  margin: 0.13em 0 0.2em;
+  font-size: clamp(3.05rem, 6.3vw, 6.4rem);
+  letter-spacing: -0.065em;
+  line-height: 1;
+  font-weight: 680;
+}
+.portrait-role {
+  font-weight: 600;
+  color: var(--text);
+  font-size: clamp(1rem, 1.8vw, 1.28rem);
+}
+.portrait-summary {
+  max-width: 45ch;
+  margin-top: 11px;
+}
+.portrait-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  margin-top: 23px;
+}
+.portrait-primary,
+.portrait-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  border-radius: 100px;
+}
+.portrait-primary {
+  padding-inline: 15px;
+  background: var(--blue);
+  color: #fff;
+}
+.portrait-primary:hover {
+  background: light-dark(#124e9e, #2761ac);
+}
+.portrait-secondary {
+  color: var(--violet);
+}
+.portrait-secondary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.portrait-frame {
+  max-width: 385px;
+  width: 100%;
+  justify-self: end;
+  min-width: 0;
+}
+.portrait-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 19px;
+  border: 1px solid var(--line);
+}
+.editorial-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.editorial-heading h2 {
+  font-size: clamp(2rem, 4.3vw, 3.5rem);
+  letter-spacing: -0.045em;
+}
+.editorial-projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.editorial-project {
+  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.editorial-project .project-art {
+  order: -1;
+  aspect-ratio: 2/1;
+  min-height: 0;
+}
+.editorial-project-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: start;
+  padding: clamp(14px, 2.5vw, 27px);
+}
+.editorial-project-copy h3 {
+  margin: 0.25em 0 0.3em;
+  font-size: clamp(1.24rem, 2.3vw, 1.85rem);
+}
+.editorial-project-copy .portrait-secondary {
+  margin-top: auto;
+  padding-top: 8px;
+}
+@media (max-width: 1100px) {
+  .nav-links > a,
+  .nav-menu-button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 850px) {
+  .nav-links.is-open {
+    background: var(--glass-solid);
+  }
+}
+@media (max-width: 680px) {
+  .portrait-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    border-radius: 20px;
+  }
+  .portrait-frame {
+    justify-self: start;
+    max-width: 350px;
+  }
+  .editorial-projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editorial-heading {
+    flex-wrap: wrap;
+    align-items: start;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .nav-shell,
+  .nav-mega,
+  .palette {
+    background: var(--glass-solid);
+    backdrop-filter: none;
+    border-color: var(--line);
+  }
+}
